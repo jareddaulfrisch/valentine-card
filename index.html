@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Jared's Valentine</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Plus+Jakarta+Sans:wght@600&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            /* Ito ang kailangan para sa anime background mo */
+            background-image: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('bg.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            background-color: #000; /* Fallback kung ayaw talaga basahin ang image */
+            
+            overflow: hidden; 
+            height: 100vh; 
+            display: flex; 
+            align-items: center; /* Siguradong gitna vertically */
+            justify-content: center; /* Siguradong gitna horizontally */
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            -webkit-tap-highlight-color: transparent;
+            margin: 0;
+        }
+
+        /* --- LAHAT NG NASA BABA AY ORIGINAL SCRIPT MO (WALANG GALAW) --- */
+        .butterfly-wrapper { position: absolute; width: 45px; height: 45px; pointer-events: none; z-index: 100; }
+        .butterfly-svg { width: 100%; height: 100%; filter: drop-shadow(0 0 5px rgba(255,255,255,0.5)); }
+        
+        .wing-fill { fill: var(--wing-color); }
+        .wing-stroke { stroke: var(--stroke-color); }
+        .wing-left { transform-origin: center; animation: flap-l 0.15s infinite alternate ease-in-out; }
+        .wing-right { transform-origin: center; animation: flap-r 0.15s infinite alternate ease-in-out; }
+        @keyframes flap-l { 0% { transform: scaleX(1) rotateY(0deg); } 100% { transform: scaleX(0.8) rotateY(55deg); } }
+        @keyframes flap-r { 0% { transform: scaleX(1) rotateY(0deg); } 100% { transform: scaleX(0.8) rotateY(-55deg); } }
+        @keyframes float-path {
+            0% { opacity: 0; transform: translate(0, 0) scale(0.5); }
+            10% { opacity: 1; transform: translate(0, -20px) scale(1); }
+            90% { opacity: 1; }
+            100% { opacity: 0; transform: translate(var(--tx), var(--ty)) rotate(var(--r)) scale(0.8); }
+        }
+
+        .envelope-container { 
+            position: relative; width: 320px; height: 220px; cursor: pointer; z-index: 10;
+            /* Tinanggal ang margin-top para saktong nasa center */
+        }
+
+        .pocket {
+            position: absolute; bottom: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to bottom right, #fca5a5, #f87171); 
+            border-radius: 0 0 10px 10px; z-index: 10; 
+            clip-path: polygon(0 0, 50% 40%, 100% 0, 100% 100%, 0 100%);
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.1); 
+            overflow: hidden;
+        }
+
+        .sticker { position: absolute; font-size: 24px; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.1)); pointer-events: none; z-index: 11; opacity: 0.95; }
+        .sticker-1 { bottom: 15px; left: 15px; transform: rotate(-15deg); font-size: 28px; }
+        .sticker-2 { bottom: 15px; right: 15px; transform: rotate(15deg); font-size: 24px; }
+        .sticker-3 { top: 40%; left: 8px; transform: rotate(10deg); font-size: 20px; }
+        .sticker-4 { top: 40%; right: 8px; transform: rotate(-10deg); font-size: 20px; }
+        .kaomoji { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; color: white; text-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+
+        .lid {
+            position: absolute; top: 0; left: 0; width: 100%; height: 120px; 
+            background: #fecaca; 
+            clip-path: polygon(0 0, 100% 0, 50% 100%); 
+            transform-origin: top; 
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.2s 0.2s;
+            z-index: 20;
+        }
+
+        .letter {
+            position: absolute; bottom: 0; left: 5%; width: 90%; height: 90%; 
+            background: white; border-radius: 8px; padding: 20px; text-align: center;
+            box-shadow: 0 -5px 15px rgba(0,0,0,0.3);
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 5; display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+
+        .tap-btn {
+            position: absolute; top: 80%; left: 50%; transform: translate(-50%, -50%); 
+            z-index: 30; background: white; color: #ef4444; 
+            padding: 8px 24px; border-radius: 50px; font-size: 10px; font-weight: 800; 
+            letter-spacing: 2px; text-transform: uppercase;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.4); 
+            pointer-events: none; transition: opacity 0.3s; animation: pulse 2s infinite;
+        }
+        @keyframes pulse { 0% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.05); } 100% { transform: translate(-50%, -50%) scale(1); } }
+
+        .seal {
+            position: absolute; top: 115px; left: 50%; transform: translate(-50%, -50%); width: 42px; height: 42px; background: #dc2626; 
+            border: 3px solid rgba(255,255,255,0.9); border-radius: 50%; z-index: 25; display: flex; align-items: center; justify-content: center; color: white; font-size: 20px; transition: opacity 0.3s; box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+
+        .open .lid { transform: rotateX(180deg); z-index: 1; }
+        .open .letter { transform: translateY(-120px); z-index: 15; }
+        .open .tap-btn { opacity: 0; }
+        .open .seal { opacity: 0; }
+
+        .cursive { font-family: 'Dancing Script', cursive; }
+    </style>
+</head>
+<body>
+
+    <div class="envelope-container" id="card" onclick="toggleEnv()">
+        <div class="lid"></div>
+        <div class="seal">❤️</div>
+        <div class="tap-btn">Tap to Open</div>
+        
+        <div class="letter">
+            <h1 class="text-red-500 font-bold text-2xl mb-2 cursive">Happy Valentine's Day!</h1>
+            <p class="text-slate-900 text-sm leading-relaxed mb-4 font-semibold px-4">
+                "Always Take Care Of Yourself, Stay Pretty. Mwaps!"
+            </p>
+            
+            <div class="w-10 h-0.5 bg-red-200 mx-auto mb-2"></div>
+            
+            <div class="flex items-center justify-center space-x-3 mt-1">
+                <span class="text-3xl transform -rotate-10 inline-block">🎀</span>
+                <p class="text-red-400 text-xl cursive whitespace-nowrap">From: Jared</p>
+                <span class="text-3xl transform rotate-10 inline-block">🎀</span>
+            </div>
+        </div>
+
+        <div class="pocket">
+            <div class="sticker sticker-1">🎀</div>
+            <div class="sticker sticker-2 kaomoji">(◕‿◕)</div>
+            <div class="sticker sticker-3">✨</div>
+            <div class="sticker sticker-4">🌸</div>
+        </div>
+    </div>
+
+    <script>
+        // LAHAT DITO AY ANG DAMI NG BUTTERFLIES NA REQUEST MO
+        const BUTTERFLY_SVG = `
+        <svg class="butterfly-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g class="wing-left"><path d="M48 50 C20 20 0 20 5 50 C0 80 20 90 48 60 Z" class="wing-fill wing-stroke" stroke-width="0.5"/><circle cx="20" cy="30" r="2" fill="white" opacity="0.8"/></g>
+            <g class="wing-right"><path d="M52 50 C80 20 100 20 95 50 C100 80 80 90 52 60 Z" class="wing-fill wing-stroke" stroke-width="0.5"/><circle cx="80" cy="30" r="2" fill="white" opacity="0.8"/></g>
+            <rect x="48" y="35" width="4" height="30" rx="2" class="wing-stroke" fill="currentColor"/>
+        </svg>`;
+        
+        const colorPalettes = [
+            { fill: '#f87171', stroke: '#dc2626' }, { fill: '#f472b6', stroke: '#db2777' }, 
+            { fill: '#a78bfa', stroke: '#7c3aed' }, { fill: '#60a5fa', stroke: '#2563eb' }, 
+            { fill: '#facc15', stroke: '#ca8a04' }, { fill: '#2dd4bf', stroke: '#0d9488' }
+        ];
+
+        function toggleEnv() {
+            const card = document.getElementById('card');
+            if (!card.classList.contains('open')) {
+                card.classList.add('open');
+                for(let i=0; i<150; i++) { setTimeout(() => spawnButterfly(true), i * 25); }
+            }
+        }
+
+        function spawnButterfly(isBurst) {
+            const b = document.createElement('div'); b.className = 'butterfly-wrapper'; b.innerHTML = BUTTERFLY_SVG;
+            const palette = colorPalettes[Math.floor(Math.random() * colorPalettes.length)];
+            b.style.setProperty('--wing-color', palette.fill); b.style.setProperty('--stroke-color', palette.stroke);
+            const startX = window.innerWidth / 2; const startY = window.innerHeight / 2 + 50;
+            const tx = (Math.random() - 0.5) * (isBurst ? 600 : 400);
+            const ty = isBurst ? (Math.random() - 0.5) * 600 - 100 : (Math.random() * -300 - 100);
+            const r = (Math.random() - 0.5) * 120; const duration = Math.random() * 3 + 3;
+            b.style.left = startX + 'px'; b.style.top = startY + 'px';
+            b.style.setProperty('--tx', `${tx}px`); b.style.setProperty('--ty', `${ty}px`); b.style.setProperty('--r', `${r}deg`);
+            const scale = Math.random() * 0.6 + 0.4; b.style.transform = `scale(${scale})`;
+            b.style.animation = `float-path ${duration}s ease-out forwards`;
+            document.body.appendChild(b); setTimeout(() => b.remove(), duration * 1000);
+        }
+
+        setInterval(() => {
+            const b = document.createElement('div'); b.className = 'butterfly-wrapper'; b.innerHTML = BUTTERFLY_SVG;
+            const palette = colorPalettes[Math.floor(Math.random() * colorPalettes.length)];
+            b.style.setProperty('--wing-color', palette.fill); b.style.setProperty('--stroke-color', palette.stroke);
+            const startX = Math.random() * window.innerWidth; const startY = window.innerHeight + 50;
+            const tx = (Math.random() - 0.5) * 200; const ty = -window.innerHeight - 100;
+            const r = (Math.random() - 0.5) * 90; const duration = Math.random() * 5 + 6;
+            b.style.left = startX + 'px'; b.style.top = startY + 'px';
+            b.style.setProperty('--tx', `${tx}px`); b.style.setProperty('--ty', `${ty}px`); b.style.setProperty('--r', `${r}deg`);
+            b.style.animation = `float-path ${duration}s linear forwards`; b.style.opacity = 0.9;
+            document.body.appendChild(b); setTimeout(() => b.remove(), duration * 1000);
+        }, 300);
+    </script>
+</body>
+</html>
